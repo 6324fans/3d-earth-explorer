@@ -1,0 +1,357 @@
+/* ============================================================
+   3D 地球 · 世界地标探索  样式表
+   ============================================================ */
+:root {
+  --bg-0: #04070f;
+  --bg-1: #0a1226;
+  --glass: rgba(13, 20, 38, 0.78);
+  --glass-border: rgba(120, 160, 255, 0.16);
+  --text-main: #e8eefc;
+  --text-sub: #9fb0d0;
+  --text-en: #8fa3c8;
+  --accent: #ffd267;
+  --accent-soft: rgba(255, 210, 103, 0.16);
+  --shadow: 0 12px 40px rgba(0, 0, 0, 0.55);
+  --radius: 14px;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 30% 20%, var(--bg-1) 0%, var(--bg-0) 70%);
+  color: var(--text-main);
+  font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---------- 语言切换：data-lang 控制 zh/en span 显隐 ---------- */
+html[data-lang="zh"] .en { display: none !important; }
+html[data-lang="en"] .zh { display: none !important; }
+
+/* ---------- 3D 画布 ---------- */
+#globe { position: fixed; inset: 0; }
+#globe canvas { display: block; }
+#globe.grabbing { cursor: grabbing; }
+#globe.pointing { cursor: pointer; }
+
+/* ---------- 顶部 HUD ---------- */
+.hud {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 18px 22px;
+  pointer-events: none;
+  z-index: 20;
+}
+.title-block h1 {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.6);
+}
+.title-block h1 .en { font-size: 14px; font-weight: 500; color: var(--text-en); margin-left: 8px; }
+.subtitle { margin-top: 6px; font-size: 12.5px; color: var(--text-sub); }
+.subtitle .en { margin-left: 8px; color: var(--text-en); }
+
+.lang-switch {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  border-radius: 999px;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  pointer-events: auto;
+  box-shadow: var(--shadow);
+}
+.lang-switch button {
+  border: none;
+  background: transparent;
+  color: var(--text-sub);
+  font-size: 12.5px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.lang-switch button:hover { color: var(--text-main); }
+.lang-switch button.active { background: var(--accent); color: #1c1602; font-weight: 600; }
+
+/* ---------- 信息卡片 ---------- */
+.card {
+  position: fixed;
+  z-index: 30;
+  width: 316px;
+  max-width: calc(100vw - 32px);
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: var(--shadow);
+  opacity: 0;
+  transform: translateY(8px) scale(0.98);
+  transition: opacity 0.18s ease, transform 0.18s ease;
+  pointer-events: none;          /* 悬停模式下不挡鼠标射线 */
+}
+.card.visible { opacity: 1; transform: translateY(0) scale(1); }
+.card.pinned { pointer-events: auto; }  /* 固定模式下可点击关闭按钮 */
+
+.card-close {
+  display: none;
+  position: absolute;
+  top: 8px; right: 8px;
+  z-index: 2;
+  width: 26px; height: 26px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  font-size: 16px;
+  line-height: 26px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.card-close:hover { background: rgba(0, 0, 0, 0.8); }
+.card.pinned .card-close { display: block; }
+
+.card-figure { position: relative; height: 168px; background: #101a30; }
+.card-figure img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  display: block;
+  user-select: none;
+}
+.card-figure.no-img { display: none; }
+.card-credit {
+  position: absolute;
+  right: 6px; bottom: 4px;
+  font-size: 10px;
+  color: rgba(255, 255, 255, 0.75);
+  background: rgba(0, 0, 0, 0.4);
+  padding: 1px 6px;
+  border-radius: 6px;
+}
+
+.card-body { padding: 14px 16px 16px; }
+.card-name { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.card-name .zh { font-size: 20px; font-weight: 700; }
+.card-name .en { font-size: 13.5px; font-weight: 500; color: var(--text-en); }
+.card-country { margin-top: 4px; font-size: 12.5px; color: var(--text-sub); }
+.card-country .en { margin-left: 6px; color: var(--text-en); }
+.card-country .en::before { content: '· '; }
+html[data-lang="en"] .card-country .en::before { content: ''; }
+
+.card-intro { margin-top: 10px; font-size: 13px; line-height: 1.65; color: var(--text-main); }
+.card-intro.en { color: var(--text-en); font-size: 12.5px; margin-top: 6px; }
+
+.card-tags-title { margin-top: 12px; font-size: 12.5px; font-weight: 600; color: var(--accent); }
+.card-tags-title .en { margin-left: 6px; }
+html[data-lang="both"] .card-tags-title .en { display: none; } /* 双语模式下标题不重复 */
+
+.card-tags { margin-top: 8px; list-style: none; display: flex; flex-wrap: wrap; gap: 6px; }
+.card-tags li {
+  font-size: 12px;
+  line-height: 1.5;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  border: 1px solid rgba(255, 210, 103, 0.28);
+  color: #ffe4a3;
+}
+.card-tags li .en { color: #d8c28c; }
+.card-tags li .en::before { content: ' '; }
+
+/* ---------- 发音按钮 ---------- */
+.card-speak { margin-top: 10px; display: flex; gap: 8px; }
+.card-speak button {
+  border: 1px solid rgba(120, 160, 255, 0.35);
+  background: rgba(90, 140, 255, 0.14);
+  color: #cfe0ff;
+  font-size: 12px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.card-speak button:hover { background: rgba(90, 140, 255, 0.3); color: #fff; }
+.card-speak button:active { transform: scale(0.96); }
+
+/* ---------- 国家 / 大洋 信息弹窗 ---------- */
+.geo-pop {
+  position: fixed;
+  z-index: 32;
+  min-width: 200px;
+  max-width: 280px;
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: var(--shadow);
+  opacity: 0;
+  transform: translateY(6px) scale(0.98);
+  transition: opacity 0.16s ease, transform 0.16s ease;
+  pointer-events: auto;
+}
+.geo-pop.visible { opacity: 1; transform: translateY(0) scale(1); }
+.geo-pop .card-close { display: block; }
+.geo-pop-type {
+  display: inline-block;
+  font-size: 11px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(90, 140, 255, 0.18);
+  border: 1px solid rgba(120, 160, 255, 0.3);
+  color: #b9cdfa;
+  letter-spacing: 1px;
+}
+.geo-pop-zh { margin-top: 8px; font-size: 20px; font-weight: 700; }
+.geo-pop-en { margin-top: 2px; font-size: 13px; color: var(--text-en); }
+
+/* ---------- 悬停国名标签 ---------- */
+.country-label {
+  position: fixed;
+  z-index: 26;
+  padding: 4px 11px;
+  font-size: 12.5px;
+  color: #eaf1ff;
+  background: rgba(10, 18, 38, 0.85);
+  border: 1px solid rgba(120, 160, 255, 0.25);
+  border-radius: 999px;
+  pointer-events: none;
+  white-space: nowrap;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+.country-label .en { color: var(--text-en); margin-left: 6px; }
+
+/* ---------- 底部地点导航 ---------- */
+.chips {
+  position: fixed;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  z-index: 20;
+  display: flex;
+  gap: 8px;
+  max-width: calc(100vw - 32px);
+  overflow-x: auto;
+  padding: 8px;
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  border-radius: 999px;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: var(--shadow);
+  scrollbar-width: thin;
+}
+.chips::-webkit-scrollbar { height: 4px; }
+.chips::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 4px; }
+.chip {
+  flex: 0 0 auto;
+  border: none;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-main);
+  font-size: 12.5px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+.chip .en { color: var(--text-en); font-size: 11px; margin-left: 4px; }
+.chip:hover { background: rgba(255, 255, 255, 0.14); transform: translateY(-1px); }
+.chip.active { background: var(--accent); color: #1c1602; font-weight: 600; }
+.chip.active .en { color: #5c4a13; }
+
+/* ---------- file:// 协议提示 ---------- */
+.protocol-tip {
+  position: fixed;
+  top: 84px; left: 50%;
+  transform: translateX(-50%);
+  z-index: 60;
+  width: min(620px, calc(100vw - 32px));
+  background: rgba(64, 34, 8, 0.92);
+  border: 1px solid rgba(255, 176, 87, 0.5);
+  border-radius: var(--radius);
+  padding: 14px 18px;
+  font-size: 13px;
+  line-height: 1.7;
+  color: #ffe2bd;
+  box-shadow: var(--shadow);
+}
+.protocol-tip code {
+  background: rgba(0, 0, 0, 0.35);
+  padding: 1px 6px;
+  border-radius: 6px;
+  font-family: Menlo, Consolas, monospace;
+  font-size: 12px;
+}
+.protocol-tip .en { margin-top: 6px; color: #e8c9a0; }
+
+/* ---------- 加载遮罩 ---------- */
+.loading {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  background: radial-gradient(ellipse at 50% 40%, var(--bg-1) 0%, var(--bg-0) 75%);
+  transition: opacity 0.5s ease;
+}
+.loading.done { opacity: 0; pointer-events: none; }
+.loading-earth { font-size: 64px; animation: spin 4s linear infinite; filter: drop-shadow(0 0 24px rgba(90, 140, 255, 0.45)); }
+@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+.loading-text { font-size: 14px; color: var(--text-sub); letter-spacing: 1px; }
+.loading-text .en { margin-left: 6px; color: var(--text-en); }
+.loading-bar {
+  width: 220px; height: 4px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+.loading-bar i {
+  display: block;
+  height: 100%;
+  width: 0%;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #5a8cff, var(--accent));
+  transition: width 0.25s ease;
+}
+
+/* ---------- WebGL 不可用提示 ---------- */
+.webgl-error {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 32px;
+  font-size: 15px;
+  line-height: 2;
+  color: var(--text-main);
+  background: var(--bg-0);
+}
+
+/* ---------- 小屏适配 ---------- */
+@media (max-width: 640px) {
+  .title-block h1 { font-size: 16px; }
+  .title-block h1 .en { display: none; }
+  .subtitle .en { display: none; }
+  .card { width: 280px; }
+  .card-figure { height: 140px; }
+}

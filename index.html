@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-lang="both">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="color-scheme" content="dark">
+  <title>3D 地球 · 世界地标探索 | 3D Earth Explorer</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌍</text></svg>">
+  <link rel="stylesheet" href="css/style.css?v=3">
+</head>
+<body>
+  <!-- 3D 画布容器 -->
+  <div id="globe"></div>
+
+  <!-- 顶部标题栏 -->
+  <header class="hud">
+    <div class="title-block">
+      <h1>🌍 <span class="zh">3D 地球 · 世界地标探索</span><span class="en">3D Earth · World Landmarks</span></h1>
+      <p class="subtitle">
+        <span class="zh">拖动旋转 · 滚轮缩放 · 悬停金色地标看介绍 · 点击国家/大洋听发音</span>
+        <span class="en">Drag to rotate · Hover gold markers · Click a country or ocean to hear it</span>
+      </p>
+    </div>
+    <div class="lang-switch" role="group" aria-label="Language">
+      <button data-set-lang="both" class="active">双语</button>
+      <button data-set-lang="zh">中文</button>
+      <button data-set-lang="en">EN</button>
+    </div>
+  </header>
+
+  <!-- 地点信息卡片（悬停/点击时显示） -->
+  <article id="card" class="card" hidden>
+    <button id="cardClose" class="card-close" title="关闭 Close" aria-label="Close">×</button>
+    <figure class="card-figure">
+      <img id="cardImg" alt="" draggable="false">
+      <figcaption id="cardCredit" class="card-credit"></figcaption>
+    </figure>
+    <div class="card-body">
+      <h2 class="card-name">
+        <span id="cardNameZh" class="zh"></span>
+        <span id="cardNameEn" class="en"></span>
+      </h2>
+      <p class="card-country">
+        📍 <span id="cardCountryZh" class="zh"></span><span id="cardCountryEn" class="en"></span>
+      </p>
+      <div class="card-speak">
+        <button id="speakZhBtn" type="button">🔊 中文发音</button>
+        <button id="speakEnBtn" type="button">🔊 English</button>
+      </div>
+      <p id="cardIntroZh" class="card-intro zh"></p>
+      <p id="cardIntroEn" class="card-intro en"></p>
+      <div class="card-tags-title">
+        <span class="zh">✨ 当地特色</span><span class="en">✨ Local Highlights</span>
+      </div>
+      <ul id="cardTags" class="card-tags"></ul>
+    </div>
+  </article>
+
+  <!-- 底部地点快捷导航 -->
+  <nav id="chips" class="chips" aria-label="Locations"></nav>
+
+  <!-- 悬停国家名提示 -->
+  <div id="countryLabel" class="country-label" hidden></div>
+
+  <!-- 国家 / 大洋 信息弹窗（点击时显示，带发音按钮） -->
+  <aside id="geoPop" class="geo-pop" hidden>
+    <button id="geoPopClose" class="card-close" type="button" title="关闭 Close" aria-label="Close">×</button>
+    <p id="geoPopType" class="geo-pop-type"></p>
+    <h3 id="geoPopZh" class="geo-pop-zh"></h3>
+    <p id="geoPopEn" class="geo-pop-en"></p>
+    <div class="card-speak">
+      <button id="geoSpeakZh" type="button">🔊 中文发音</button>
+      <button id="geoSpeakEn" type="button">🔊 English</button>
+    </div>
+  </aside>
+
+  <!-- file:// 协议提示 -->
+  <div id="fileProtocolTip" class="protocol-tip" hidden>
+    <p class="zh">⚠️ 检测到你直接双击打开了 index.html，浏览器的本地安全策略会拦截贴图加载。请双击项目里的 <b>启动.command</b>，或在项目目录执行 <code>python3 -m http.server 8688</code> 后访问 <code>http://localhost:8688</code>。</p>
+    <p class="en">⚠️ You opened index.html via file://, so textures may be blocked by the browser. Please double-click <b>启动.command</b>, or run <code>python3 -m http.server 8688</code> in this folder and visit <code>http://localhost:8688</code>.</p>
+  </div>
+
+  <!-- 加载遮罩 -->
+  <div id="loading" class="loading">
+    <div class="loading-earth">🌍</div>
+    <div class="loading-text"><span class="zh">正在加载地球</span><span class="en">Loading Earth</span> <span id="loadingPct">0%</span></div>
+    <div class="loading-bar"><i id="loadingBarInner"></i></div>
+  </div>
+
+  <script src="js/vendor/three.min.js?v=3"></script>
+  <script src="js/vendor/OrbitControls.js?v=3"></script>
+  <script src="js/vendor/topojson-client.min.js?v=3"></script>
+  <script src="js/world_zh.js?v=3"></script>
+  <script src="js/data.js?v=3"></script>
+  <script src="js/main.js?v=4"></script>
+</body>
+</html>
